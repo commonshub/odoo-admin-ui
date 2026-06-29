@@ -1,0 +1,25 @@
+# Netlify deploy config — mock mode.
+#
+# This builds the app with VITE_MOCK=true, so it serves the bundled
+# fixtures (src/api/fixtures.js) and never talks to a real Odoo. The app
+# auto-logs in and is fully usable as a standalone demo — no reverse
+# proxy, Odoo instance, or custom fields required.
+
+[build]
+  command = "pnpm run build:mock"
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 requires Node 20.19+ / 22.12+
+  NODE_VERSION = "22"
+  # Belt-and-suspenders: build:mock already sets this, but make the
+  # mock toggle explicit at the environment level too.
+  VITE_MOCK = "true"
+
+# Hash-based router (#dashboard/#verify/#events) means every route is
+# served by the single index.html, so no SPA history-fallback redirect
+# is needed. Long-cache the fingerprinted assets Vite emits.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
